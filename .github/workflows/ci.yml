@@ -21,6 +21,10 @@ jobs:
     needs: lint
     uses: roquerodrigo/workflows/.github/workflows/node-build.yml@main
 
+  tests:
+    needs: lint
+    uses: roquerodrigo/workflows/.github/workflows/node-test.yml@main
+
   docker:
     name: Docker image
     needs: lint
@@ -45,7 +49,7 @@ jobs:
 
   update-pr-branch:
     if: github.event_name == 'pull_request'
-    needs: [lint, build, docker]
+    needs: [lint, build, tests, docker]
     permissions:
       contents: write
       pull-requests: write

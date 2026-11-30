@@ -1,47 +1,86 @@
-import type { Region, SyncFromServerData } from 'fitdays-api'
+import type { AccountInfo, AccountUser, Device, FitDaysClient, HeightRecord, WeightRecord } from 'fitdays-api'
 
-import { FitDaysClient } from 'fitdays-api'
+import { ACCESS_TOKEN_INVALID_CODE, FitDaysApiError, REFRESH_TOKEN_INVALID_CODE } from 'fitdays-api'
 
-const SYNC_TTL_MS = 5 * 60 * 1000
+import type { SessionStore } from './session-store.js'
 
+const SNAPSHOT_TTL_MS = 5 * 60 * 1000
+
+export type FitDaysSnapshot = {
+  readonly account: AccountInfo
+  readonly devices: readonly Device[]
+  readonly heights: readonly HeightRecord[]
+  readonly users: readonly AccountUser[]
+  readonly weights: readonly WeightRecord[]
+}
+
+/** Loads the account data through one shared FitDays session and caches it for a few minutes. */
 export class FitDaysSession {
-  private cache: null | { data: SyncFromServerData, fetchedAt: number } = null
-  private client: FitDaysClient | null = null
-  private loginPromise: null | Promise<void> = null
+  private cache: null | { fetchedAt: number, snapshot: FitDaysSnapshot } = null
+  private snapshotPromise: null | Promise<FitDaysSnapshot> = null
 
   constructor(
     private readonly email: string,
     private readonly password: string,
-    private readonly region: Region = 'us',
+    private readonly client: FitDaysClient,
+    private readonly store: SessionStore,
   ) {}
 
-  public getSync = async (force = false): Promise<SyncFromServerData> => {
-    const now = Date.now()
-    if (!force && this.cache && now - this.cache.fetchedAt < SYNC_TTL_MS) {
-      return this.cache.data
+  public getSnapshot = async (force = false): Promise<FitDaysSnapshot> => {
+    if (!force && this.cache && Date.now() - this.cache.fetchedAt < SNAPSHOT_TTL_MS) {
+      return this.cache.snapshot
     }
-    const client = await this.getClient()
-    const res = await client.syncAll()
-    if (!res.data) {
-      throw new Error(`syncAll returned no data (code=${String(res.code)})`)
-    }
-    this.cache = { data: res.data, fetchedAt: now }
-    return res.data
+    this.snapshotPromise ??= this.fetchSnapshot().finally(() => {
+      this.snapshotPromise = null
+    })
+    return this.snapshotPromise
   }
 
-  private getClient = async (): Promise<FitDaysClient> => {
-    if (this.client?.session) return this.client
-    if (!this.loginPromise) {
-      this.loginPromise = (async () => {
-        const c = new FitDaysClient({ region: this.region })
-        await c.login(this.email, this.password)
-        this.client = c
-      })().finally(() => {
-        this.loginPromise = null
-      })
+  private fetchSnapshot = async (): Promise<FitDaysSnapshot> => {
+    this.client.session ??= await this.store.load()
+    if (!this.client.session) await this.login()
+
+    let snapshot: FitDaysSnapshot
+    try {
+      snapshot = await this.loadSnapshot()
+    } catch (error) {
+      if (!isSessionRejected(error)) throw error
+      await this.recoverSession()
+      snapshot = await this.loadSnapshot()
     }
-    await this.loginPromise
-    if (!this.client) throw new Error('FitDays client not initialized after login')
-    return this.client
+    this.cache = { fetchedAt: Date.now(), snapshot }
+    return snapshot
+  }
+
+  /**
+   * Requests run one after another: an expired access token makes each of
+   * them refresh it, and parallel refreshes would invalidate one another.
+   */
+  private loadSnapshot = async (): Promise<FitDaysSnapshot> => {
+    const account = await this.client.getAccountInfo()
+    const users = await this.client.listAccountUsers()
+    const devices = await this.client.listDevices()
+    const heights = await this.client.listAllHeightRecords()
+    const weights = await this.client.listAllWeightRecords({ includeBodyComposition: true })
+    return { account, devices, heights, users, weights }
+  }
+
+  private login = async (): Promise<void> => {
+    console.error('[info] Logging in to FitDays; this signs the FitDays phone app out')
+    await this.client.login(this.email, this.password)
+  }
+
+  /** Another process sharing the store may have rotated the tokens; only log in again when it has not. */
+  private recoverSession = async (): Promise<void> => {
+    const stored = await this.store.load()
+    if (stored && stored.refreshToken !== this.client.session?.refreshToken) {
+      this.client.session = stored
+      return
+    }
+    await this.login()
   }
 }
+
+const isSessionRejected = (error: unknown): boolean =>
+  error instanceof FitDaysApiError &&
+  (error.code === REFRESH_TOKEN_INVALID_CODE || error.code === ACCESS_TOKEN_INVALID_CODE)
