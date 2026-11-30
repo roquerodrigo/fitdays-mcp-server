@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v1.2.2...v2.0.0) (2026-11-30)
+
+Version 2 moves the server to the FitDays 2.0 backend, with renamed tool fields and a reusable stored session.
+
+### Breaking changes
+
+- The server now targets FitDays 2.0 accounts. Profiles are identified by the string `account_user_id` instead of `suid`, and `list_users` no longer returns sex, birthday or target weight; update any client that relies on them. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+- Measurements use new descriptive field names such as `body_fat_pct` and `visceral_fat_index`, grouped under `body_composition`. Update any code that reads the old field names. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+- `ext_data` and the `include_deleted` and `include_ext_data` options are removed, and `refresh_sync` now returns a plain count of weight records. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+
+### New features
+
+- Added the `FITDAYS_SESSION_FILE` option to store the FitDays session and reuse it across restarts, avoiding repeated logins that sign the phone app out. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+- The Docker image stores the session in `/data/session.json`; mount a volume at `/data` to keep it when the container is re-created. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+
+### Improvements
+
+- `list_users` now reports the active profile and the latest height, and weigh-ins include body composition such as body fat, muscle, water, BMR and body age. ([#99](https://github.com/roquerodrigo/fitdays-mcp-server/pull/99))
+
 ## [1.2.2](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v1.2.1...v1.2.2) (2026-11-25)
 
 ### Improvements
