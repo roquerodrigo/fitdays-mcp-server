@@ -8,18 +8,27 @@
 the unofficial [FitDays / iComon smart-scale API](https://github.com/roquerodrigo/fitdays-api)
 as tools that an LLM client (Claude Desktop, Claude Code, etc.) can call.
 
-It logs into your FitDays account once, caches a full ~6-year sync in memory,
-and serves the data as structured tool responses.
+It works with accounts on the FitDays 2.0 app, keeps one FitDays session,
+caches the account data in memory for five minutes, and serves it as
+structured tool responses.
+
+> [!WARNING]
+> FitDays allows **one session per account**: when the server logs in, the
+> FitDays phone app is signed out, and logging in to the app again makes the
+> server log in again on its next refresh. Set `FITDAYS_SESSION_FILE` (the
+> Docker image does) so restarts reuse the stored session instead of logging
+> in. Consider a dedicated FitDays account shared with your main one if both
+> need to stay signed in.
 
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
-| `list_users` | Sub-users (people) registered under the account. |
-| `list_devices` | FitDays-compatible devices known to the account. |
-| `get_weight_history` | Body-composition / weight measurements. Filters: `suid`, `since`, `until`, `limit`, `include_deleted` (default `true` — the FitDays mobile app marks edited records `is_deleted: 1` rather than removing them server-side), `include_ext_data` (default `false` — adds the FitDays reference ranges, targets and body-type classification to each record). |
-| `get_latest_weight` | Most recent weight measurement (filter by `suid`; `include_deleted` defaults to `false`; `include_ext_data` defaults to `true`). |
-| `refresh_sync` | Force-refresh the cached sync data. Returns counts including the `active` / `deleted` / `total` split for weight records. |
+| `list_users` | Profiles (people) registered under the account, with the active one and the latest height. |
+| `list_devices` | Scales bound to the account. |
+| `get_weight_history` | Weigh-ins with body composition (body fat, muscle, water, protein, bone mass, visceral and subcutaneous fat, BMR, body age, score, body type), newest first. Filters: `account_user_id`, `since`, `until`, `limit`. |
+| `get_latest_weight` | Most recent weigh-in, optionally for one `account_user_id`. |
+| `refresh_sync` | Force-refresh the cached data. Returns record counts. |
 
 ## Install
 
@@ -37,7 +46,8 @@ The server reads credentials from environment variables:
 | --- | --- | --- |
 | `FITDAYS_EMAIL` | yes | — |
 | `FITDAYS_PASSWORD` | yes | — |
-| `FITDAYS_REGION` | no | `us` (other values: see [`fitdays-api` regions](https://github.com/roquerodrigo/fitdays-api)) |
+| `FITDAYS_REGION` | no | `us` (`eu` and `cn` also exist) |
+| `FITDAYS_SESSION_FILE` | no | none — the session lives in memory only. The Docker image sets `/data/session.json` |
 
 ## Use with Claude Desktop / Claude Code
 
@@ -69,9 +79,13 @@ Container Registry on every release, tagged with the release version
 docker run -d --name fitdays-mcp \
   -e FITDAYS_EMAIL=you@example.com \
   -e FITDAYS_PASSWORD=your-password \
+  -v fitdays-mcp-data:/data \
   -p 8000:8000 \
   ghcr.io/roquerodrigo/fitdays-mcp-server:latest
 ```
+
+The volume keeps the FitDays session across container re-creations, so
+updating the image does not log in again (and sign the phone app out).
 
 The container serves the server over
 [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http)
@@ -101,6 +115,7 @@ container command:
       "args": [
         "run", "-i", "--rm",
         "-e", "FITDAYS_EMAIL", "-e", "FITDAYS_PASSWORD",
+        "-v", "fitdays-mcp-data:/data",
         "ghcr.io/roquerodrigo/fitdays-mcp-server:latest",
         "fitdays-mcp-server"
       ],
@@ -112,6 +127,20 @@ container command:
   }
 }
 ```
+
+## Upgrading from 1.x
+
+Version 2 follows the move of FitDays accounts to the FitDays 2.0 app, whose
+API returns different data:
+
+- Profiles are identified by `account_user_id` (a string) instead of `suid`;
+  `list_users` no longer returns sex, birthday or target weight.
+- Measurements use descriptive field names (`body_fat_pct`,
+  `visceral_fat_index`, …) grouped under `body_composition`.
+- `ext_data` (FitDays reference ranges and targets) and the `include_deleted`
+  / `include_ext_data` options are gone; the 2.0 API does not return deleted
+  records.
+- `refresh_sync` returns a plain count of weight records.
 
 ## Run from source
 

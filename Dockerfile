@@ -10,10 +10,15 @@ RUN npm ci && mkdir pack && npm pack --pack-destination pack
 FROM node:26-slim
 
 ENV NODE_ENV=production
+# FitDays allows one session per account and a new login signs the phone app out, so the session is
+# kept where the gateway's per-client processes and container restarts can share it. Mount a volume
+# at /data to keep it across container re-creations.
+ENV FITDAYS_SESSION_FILE=/data/session.json
 
 RUN --mount=type=bind,from=build,source=/build/pack,target=/pack \
     npm install -g --omit=dev /pack/*.tgz supergateway@3.4.3 \
-    && npm cache clean --force
+    && npm cache clean --force \
+    && mkdir -p /data && chown node:node /data
 
 USER node
 

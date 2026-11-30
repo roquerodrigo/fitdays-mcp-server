@@ -1,23 +1,28 @@
-import type { User } from 'fitdays-api'
+import type { AccountUser, HeightRecord } from 'fitdays-api'
 
-import { type SexLabel, sexLabel } from './sex-label.js'
+import { round } from './round.js'
 
 export type UserSummary = {
-  birthday: string
-  height_cm: number
+  account_user_id: string
+  height_cm: null | number
+  is_active: boolean
+  is_admin: boolean
   nickname: string
-  sex: SexLabel
-  suid: number
-  target_weight_kg: number
-  uid: number
 }
 
-export const summarizeUser = (user: User): UserSummary => ({
-  birthday: user.birthday,
-  height_cm: user.height,
-  nickname: user.nickname,
-  sex: sexLabel(user.sex),
-  suid: user.suid,
-  target_weight_kg: user.target_weight,
-  uid: user.uid,
-})
+export const summarizeUser = (
+  user: AccountUser,
+  activeAccountUserId: string,
+  heights: readonly HeightRecord[],
+): UserSummary => {
+  const latestHeight = heights
+    .filter((record) => record.accountUserId === user.accountUserId)
+    .reduce<HeightRecord | null>((latest, record) => latest === null || record.dataAt > latest.dataAt ? record : latest, null)
+  return {
+    account_user_id: user.accountUserId,
+    height_cm: latestHeight ? round(latestHeight.height) : null,
+    is_active: user.accountUserId === activeAccountUserId,
+    is_admin: user.isAdmin === 1,
+    nickname: user.nickname,
+  }
+}
