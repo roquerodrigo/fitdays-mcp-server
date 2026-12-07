@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v2.0.0...v2.0.1) (2026-12-07)
+
+### Improvements
+
+- Updated the fitdays-api dependency to version 2.0.1. ([#103](https://github.com/roquerodrigo/fitdays-mcp-server/pull/103))
+
 ## [2.0.0](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v1.2.2...v2.0.0) (2026-11-30)
 
 Version 2 moves the server to the FitDays 2.0 backend, with renamed tool fields and a reusable stored session.
