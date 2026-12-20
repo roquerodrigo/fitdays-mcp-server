@@ -22,13 +22,13 @@ structured tool responses.
 
 ## Tools
 
-| Tool | What it does |
-| --- | --- |
-| `list_users` | Profiles (people) registered under the account, with the active one and the latest height. |
-| `list_devices` | Scales bound to the account. |
+| Tool                 | What it does                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_users`         | Profiles (people) registered under the account, with the active one and the latest height.                                                                                                                          |
+| `list_devices`       | Scales bound to the account.                                                                                                                                                                                        |
 | `get_weight_history` | Weigh-ins with body composition (body fat, muscle, water, protein, bone mass, visceral and subcutaneous fat, BMR, body age, score, body type), newest first. Filters: `account_user_id`, `since`, `until`, `limit`. |
-| `get_latest_weight` | Most recent weigh-in, optionally for one `account_user_id`. |
-| `refresh_sync` | Force-refresh the cached data. Returns record counts. |
+| `get_latest_weight`  | Most recent weigh-in, optionally for one `account_user_id`.                                                                                                                                                         |
+| `refresh_sync`       | Force-refresh the cached data. Returns record counts.                                                                                                                                                               |
 
 ## Install
 
@@ -42,12 +42,12 @@ Requires Node.js ≥ 22.
 
 The server reads credentials from environment variables:
 
-| Variable | Required | Default |
-| --- | --- | --- |
-| `FITDAYS_EMAIL` | yes | — |
-| `FITDAYS_PASSWORD` | yes | — |
-| `FITDAYS_REGION` | no | `us` (`eu` and `cn` also exist) |
-| `FITDAYS_SESSION_FILE` | no | none — the session lives in memory only. The Docker image sets `/data/session.json` |
+| Variable               | Required | Default                                                                             |
+| ---------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `FITDAYS_EMAIL`        | yes      | —                                                                                   |
+| `FITDAYS_PASSWORD`     | yes      | —                                                                                   |
+| `FITDAYS_REGION`       | no       | `us` (`eu` and `cn` also exist)                                                     |
+| `FITDAYS_SESSION_FILE` | no       | none — the session lives in memory only. The Docker image sets `/data/session.json` |
 
 ## Use with Claude Desktop / Claude Code
 
@@ -113,9 +113,15 @@ container command:
     "fitdays": {
       "command": "docker",
       "args": [
-        "run", "-i", "--rm",
-        "-e", "FITDAYS_EMAIL", "-e", "FITDAYS_PASSWORD",
-        "-v", "fitdays-mcp-data:/data",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "FITDAYS_EMAIL",
+        "-e",
+        "FITDAYS_PASSWORD",
+        "-v",
+        "fitdays-mcp-data:/data",
         "ghcr.io/roquerodrigo/fitdays-mcp-server:latest",
         "fitdays-mcp-server"
       ],

@@ -1,13 +1,13 @@
-import type { AccountUser, HeightRecord } from 'fitdays-api'
+import type { AccountUser, HeightRecord } from 'fitdays-api';
 
-import { round } from './round.js'
+import { round } from './round.js';
 
 export interface UserSummary {
-  account_user_id: string
-  height_cm: null | number
-  is_active: boolean
-  is_admin: boolean
-  nickname: string
+  account_user_id: string;
+  height_cm: null | number;
+  is_active: boolean;
+  is_admin: boolean;
+  nickname: string;
 }
 
 export const summarizeUser = (
@@ -17,7 +17,10 @@ export const summarizeUser = (
 ): UserSummary => {
   const latestHeight = heights
     .filter((record) => record.accountUserId === user.accountUserId)
-    .reduce<HeightRecord | null>((latest, record) => latest === null || record.dataAt > latest.dataAt ? record : latest, null)
+    .reduce<HeightRecord | null>(
+      (latest, record) => (latest === null || record.dataAt > latest.dataAt ? record : latest),
+      null,
+    );
 
   return {
     account_user_id: user.accountUserId,
@@ -25,5 +28,5 @@ export const summarizeUser = (
     is_active: user.accountUserId === activeAccountUserId,
     is_admin: user.isAdmin === 1,
     nickname: user.nickname,
-  }
-}
+  };
+};

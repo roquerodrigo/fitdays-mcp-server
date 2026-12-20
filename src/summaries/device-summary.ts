@@ -1,12 +1,12 @@
-import type { Device } from 'fitdays-api'
+import type { Device } from 'fitdays-api';
 
 export interface DeviceSummary {
-  bound_at: string
-  device_id: string
-  firmware_ver: null | string
-  mac: string
-  model: string
-  name: string
+  bound_at: string;
+  device_id: string;
+  firmware_ver: null | string;
+  mac: string;
+  model: string;
+  name: string;
 }
 
 export const summarizeDevice = (device: Device): DeviceSummary => ({
@@ -16,4 +16,4 @@ export const summarizeDevice = (device: Device): DeviceSummary => ({
   mac: device.mac,
   model: device.model,
   name: device.productName || device.bleName,
-})
+});
