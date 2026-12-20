@@ -1,10 +1,16 @@
-import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
-import { accountUser, bodyComposition, device, heightRecord, weightRecord } from '../testing/fixtures.js'
-import { summarizeDevice } from './device-summary.js'
-import { summarizeUser } from './user-summary.js'
-import { summarizeWeight } from './weight-summary.js'
+import {
+  accountUser,
+  bodyComposition,
+  device,
+  heightRecord,
+  weightRecord,
+} from '../testing/fixtures.js';
+import { summarizeDevice } from './device-summary.js';
+import { summarizeUser } from './user-summary.js';
+import { summarizeWeight } from './weight-summary.js';
 
 describe('summarizeWeight', () => {
   it('rounds the weight and leaves body composition null for weight-only records', () => {
@@ -17,11 +23,11 @@ describe('summarizeWeight', () => {
       record_id: '1',
       weight_kg: 70.5,
       weight_lb: 155.4,
-    })
-  })
+    });
+  });
 
   it('maps the body composition with readable names and labels', () => {
-    const summary = summarizeWeight(weightRecord({ bodyCompositionInfo: bodyComposition() }))
+    const summary = summarizeWeight(weightRecord({ bodyCompositionInfo: bodyComposition() }));
     assert.deepEqual(summary.body_composition, {
       bmi: 24.5,
       bmr_kcal: 1600,
@@ -44,14 +50,16 @@ describe('summarizeWeight', () => {
       subcutaneous_fat_mass_kg: 12.06,
       subcutaneous_fat_pct: 17.1,
       visceral_fat_index: 6.5,
-    })
-  })
+    });
+  });
 
   it('labels unknown body types', () => {
-    const summary = summarizeWeight(weightRecord({ bodyCompositionInfo: bodyComposition({ bodyType: 42 }) }))
-    assert.equal(summary.body_composition?.body_type, 'unknown')
-  })
-})
+    const summary = summarizeWeight(
+      weightRecord({ bodyCompositionInfo: bodyComposition({ bodyType: 42 }) }),
+    );
+    assert.equal(summary.body_composition?.body_type, 'unknown');
+  });
+});
 
 describe('summarizeUser', () => {
   it('uses the latest height of the profile and flags the active admin', () => {
@@ -59,23 +67,27 @@ describe('summarizeUser', () => {
       heightRecord({ dataAt: 1, height: 170 }),
       heightRecord({ dataAt: 2, height: 175.33333 }),
       heightRecord({ accountUserId: 'other', dataAt: 3, height: 120 }),
-    ]
+    ];
     assert.deepEqual(summarizeUser(accountUser(), '2000001', heights), {
       account_user_id: '2000001',
       height_cm: 175.33,
       is_active: true,
       is_admin: true,
       nickname: 'Alex',
-    })
-  })
+    });
+  });
 
   it('reports no height and an inactive member profile', () => {
-    const summary = summarizeUser(accountUser({ accountUserId: '2000002', isAdmin: 0 }), '2000001', [heightRecord()])
-    assert.equal(summary.height_cm, null)
-    assert.equal(summary.is_active, false)
-    assert.equal(summary.is_admin, false)
-  })
-})
+    const summary = summarizeUser(
+      accountUser({ accountUserId: '2000002', isAdmin: 0 }),
+      '2000001',
+      [heightRecord()],
+    );
+    assert.equal(summary.height_cm, null);
+    assert.equal(summary.is_active, false);
+    assert.equal(summary.is_admin, false);
+  });
+});
 
 describe('summarizeDevice', () => {
   it('prefers the product name and reports a missing firmware as null', () => {
@@ -86,12 +98,12 @@ describe('summarizeDevice', () => {
       mac: 'AA:BB:CC:DD:EE:FF',
       model: 'HC059',
       name: 'Scale',
-    })
-  })
+    });
+  });
 
   it('falls back to the Bluetooth name and keeps a known firmware', () => {
-    const summary = summarizeDevice(device({ firmwareVersion: '1.2', productName: '' }))
-    assert.equal(summary.name, 'HC059')
-    assert.equal(summary.firmware_ver, '1.2')
-  })
-})
+    const summary = summarizeDevice(device({ firmwareVersion: '1.2', productName: '' }));
+    assert.equal(summary.name, 'HC059');
+    assert.equal(summary.firmware_ver, '1.2');
+  });
+});

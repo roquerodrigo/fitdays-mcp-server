@@ -1,6 +1,13 @@
-import type { AccountInfo, AccountUser, BodyComposition, Device, HeightRecord, WeightRecord } from 'fitdays-api'
+import type {
+  AccountInfo,
+  AccountUser,
+  BodyComposition,
+  Device,
+  HeightRecord,
+  WeightRecord,
+} from 'fitdays-api';
 
-import type { FitDaysSnapshot } from '../fitdays.js'
+import type { FitDaysSnapshot } from '../fitdays.js';
 
 export const bodyComposition = (overrides: Partial<BodyComposition> = {}): BodyComposition => ({
   bmi: 24.49999,
@@ -27,7 +34,7 @@ export const bodyComposition = (overrides: Partial<BodyComposition> = {}): BodyC
   waterMass: 39,
   whr: 0,
   ...overrides,
-})
+});
 
 export const weightRecord = (overrides: Partial<WeightRecord> = {}): WeightRecord => ({
   accountId: '1000001',
@@ -43,7 +50,7 @@ export const weightRecord = (overrides: Partial<WeightRecord> = {}): WeightRecor
   weight: 70.49999,
   weightLb: 155.39999,
   ...overrides,
-})
+});
 
 export const heightRecord = (overrides: Partial<HeightRecord> = {}): HeightRecord => ({
   accountId: '1000001',
@@ -59,7 +66,7 @@ export const heightRecord = (overrides: Partial<HeightRecord> = {}): HeightRecor
   iotDeviceId: '0',
   recordId: 'h1',
   ...overrides,
-})
+});
 
 export const accountUser = (overrides: Partial<AccountUser> = {}): AccountUser => ({
   accountUserId: '2000001',
@@ -70,7 +77,7 @@ export const accountUser = (overrides: Partial<AccountUser> = {}): AccountUser =
   type: 1,
   updatedAt: 1700000000,
   ...overrides,
-})
+});
 
 export const device = (overrides: Partial<Device> = {}): Device => ({
   bindAt: 1700000000,
@@ -86,7 +93,7 @@ export const device = (overrides: Partial<Device> = {}): Device => ({
   subType: 4,
   type: 1,
   ...overrides,
-})
+});
 
 export const accountInfo = (overrides: Partial<AccountInfo> = {}): AccountInfo => ({
   accountId: '1000001',
@@ -95,7 +102,7 @@ export const accountInfo = (overrides: Partial<AccountInfo> = {}): AccountInfo =
   createdAt: 1700000000,
   username: 'alex@example.com',
   ...overrides,
-})
+});
 
 export const snapshot = (overrides: Partial<FitDaysSnapshot> = {}): FitDaysSnapshot => ({
   account: accountInfo(),
@@ -104,4 +111,4 @@ export const snapshot = (overrides: Partial<FitDaysSnapshot> = {}): FitDaysSnaps
   users: [accountUser()],
   weights: [weightRecord()],
   ...overrides,
-})
+});

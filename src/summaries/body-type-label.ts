@@ -1,15 +1,15 @@
 export type BodyTypeLabel =
-  | 'Athletic' |
-  'Balanced' |
-  'Hidden Overweight' |
-  'Muscular' |
-  'Muscular Overweight' |
-  'Muscular Slim' |
-  'Obese' |
-  'Overweight' |
-  'Slightly Underweight' |
-  'Slim' |
-  'Underweight'
+  | 'Athletic'
+  | 'Balanced'
+  | 'Hidden Overweight'
+  | 'Muscular'
+  | 'Muscular Overweight'
+  | 'Muscular Slim'
+  | 'Obese'
+  | 'Overweight'
+  | 'Slightly Underweight'
+  | 'Slim'
+  | 'Underweight';
 
 const BODY_TYPE_LABELS: Readonly<Record<number, BodyTypeLabel>> = {
   0: 'Underweight',
@@ -23,6 +23,7 @@ const BODY_TYPE_LABELS: Readonly<Record<number, BodyTypeLabel>> = {
   8: 'Obese',
   9: 'Overweight',
   10: 'Hidden Overweight',
-}
+};
 
-export const bodyTypeLabel = (bodyType: number): 'unknown' | BodyTypeLabel => BODY_TYPE_LABELS[bodyType] ?? 'unknown'
+export const bodyTypeLabel = (bodyType: number): 'unknown' | BodyTypeLabel =>
+  BODY_TYPE_LABELS[bodyType] ?? 'unknown';

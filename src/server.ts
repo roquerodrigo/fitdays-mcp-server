@@ -1,28 +1,29 @@
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import type { WeightRecord } from 'fitdays-api'
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { WeightRecord } from 'fitdays-api';
 
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { z } from 'zod'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
 
-import type { FitDaysSession } from './fitdays.js'
+import type { FitDaysSession } from './fitdays.js';
 
-import { summarizeDevice } from './summaries/device-summary.js'
-import { summarizeUser } from './summaries/user-summary.js'
-import { summarizeWeight } from './summaries/weight-summary.js'
+import { summarizeDevice } from './summaries/device-summary.js';
+import { summarizeUser } from './summaries/user-summary.js';
+import { summarizeWeight } from './summaries/weight-summary.js';
 
 const json = (value: unknown): CallToolResult => ({
   content: [{ text: JSON.stringify(value, null, 2), type: 'text' as const }],
-})
+});
 
-const joinDescriptionLines = (lines: readonly string[]): string => lines.join('\n')
+const joinDescriptionLines = (lines: readonly string[]): string => lines.join('\n');
 
-const cacheDescriptionLine = 'Data is fetched lazily when no valid cache exists and stored in a global cache shared by all tools for 5 minutes; subsequent queries use that cached snapshot until it expires. Use `refresh_sync` if you are within the 5-minute cache window and fresher data is required.'
+const cacheDescriptionLine =
+  'Data is fetched lazily when no valid cache exists and stored in a global cache shared by all tools for 5 minutes; subsequent queries use that cached snapshot until it expires. Use `refresh_sync` if you are within the 5-minute cache window and fresher data is required.';
 
 const weightDescriptionLines = [
   'Each measurement contains `record_id`, `account_user_id` (the profile measured), `device_id`, `measured_at` (ISO 8601 timestamp), `measured_time` (Unix-seconds timestamp), `weight_kg`, `weight_lb`, and `body_composition`.',
   '`body_composition` is `null` for weight-only measurements. Otherwise it contains `bmi`, `body_fat_pct`, `fat_mass_kg`, `lean_body_mass_kg`, `muscle_pct`, `muscle_mass_kg`, `skeletal_muscle_pct`, `skeletal_muscle_mass_kg`, `body_water_pct`, `body_water_kg`, `protein_pct`, `protein_mass_kg`, `subcutaneous_fat_pct`, `subcutaneous_fat_mass_kg`, `visceral_fat_index`, `bone_mass_kg`, `bmr_kcal` (basal metabolic rate), `body_age`, `body_score` (FitDays score out of 100), `body_type` (FitDays classification such as `Balanced` or `Obese`), and `obesity_degree_pct` (weight as a percentage of the FitDays standard weight).',
   'FitDays values are estimates from a bioimpedance scale; treat them as informational rather than authoritative.',
-] as const
+] as const;
 
 const registerListUsers = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
@@ -38,12 +39,16 @@ const registerListUsers = (server: McpServer, session: FitDaysSession): void => 
       title: 'List FitDays users',
     },
     async () => {
-      const snapshot = await session.getSnapshot()
+      const snapshot = await session.getSnapshot();
 
-      return json(snapshot.users.map((user) => summarizeUser(user, snapshot.account.activeAccountUserId, snapshot.heights)))
+      return json(
+        snapshot.users.map((user) =>
+          summarizeUser(user, snapshot.account.activeAccountUserId, snapshot.heights),
+        ),
+      );
     },
-  )
-}
+  );
+};
 
 const registerListDevices = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
@@ -57,12 +62,12 @@ const registerListDevices = (server: McpServer, session: FitDaysSession): void =
       title: 'List FitDays devices',
     },
     async () => {
-      const snapshot = await session.getSnapshot()
+      const snapshot = await session.getSnapshot();
 
-      return json(snapshot.devices.map(summarizeDevice))
+      return json(snapshot.devices.map(summarizeDevice));
     },
-  )
-}
+  );
+};
 
 const registerGetWeightHistory = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
@@ -75,31 +80,50 @@ const registerGetWeightHistory = (server: McpServer, session: FitDaysSession): v
         ...weightDescriptionLines,
       ]),
       inputSchema: {
-        account_user_id: z.string().optional()
-          .describe('Profile id resolved by `list_users`. Omit to return records for all profiles.'),
-        limit: z.number().int().positive().max(1000).optional()
+        account_user_id: z
+          .string()
+          .optional()
+          .describe(
+            'Profile id resolved by `list_users`. Omit to return records for all profiles.',
+          ),
+        limit: z
+          .number()
+          .int()
+          .positive()
+          .max(1000)
+          .optional()
           .describe('Maximum number of records (newest first). Default: 100.'),
-        since: z.number().int().nonnegative().optional()
+        since: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
           .describe('Only include records measured at or after this unix-seconds timestamp.'),
-        until: z.number().int().nonnegative().optional()
+        until: z
+          .number()
+          .int()
+          .nonnegative()
+          .optional()
           .describe('Only include records measured at or before this unix-seconds timestamp.'),
       },
       title: 'Weight history',
     },
     async ({ account_user_id, limit, since, until }) => {
-      const snapshot = await session.getSnapshot()
+      const snapshot = await session.getSnapshot();
       const records = snapshot.weights
-        .filter((record) => account_user_id === undefined || record.accountUserId === account_user_id)
+        .filter(
+          (record) => account_user_id === undefined || record.accountUserId === account_user_id,
+        )
         .filter((record) => since === undefined || record.dataAt >= since)
         .filter((record) => until === undefined || record.dataAt <= until)
         .toSorted((a, b) => b.dataAt - a.dataAt)
         .slice(0, limit ?? 100)
-        .map(summarizeWeight)
+        .map(summarizeWeight);
 
-      return json(records)
+      return json(records);
     },
-  )
-}
+  );
+};
 
 const registerGetLatestWeight = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
@@ -112,21 +136,30 @@ const registerGetLatestWeight = (server: McpServer, session: FitDaysSession): vo
         ...weightDescriptionLines,
       ]),
       inputSchema: {
-        account_user_id: z.string().optional()
-          .describe('Profile id resolved by `list_users`. Omit to return the latest record across all profiles.'),
+        account_user_id: z
+          .string()
+          .optional()
+          .describe(
+            'Profile id resolved by `list_users`. Omit to return the latest record across all profiles.',
+          ),
       },
       title: 'Latest weight',
     },
     async ({ account_user_id }) => {
-      const snapshot = await session.getSnapshot()
+      const snapshot = await session.getSnapshot();
       const latest = snapshot.weights
-        .filter((record) => account_user_id === undefined || record.accountUserId === account_user_id)
-        .reduce<null | WeightRecord>((acc, record) => acc === null || record.dataAt > acc.dataAt ? record : acc, null)
+        .filter(
+          (record) => account_user_id === undefined || record.accountUserId === account_user_id,
+        )
+        .reduce<null | WeightRecord>(
+          (acc, record) => (acc === null || record.dataAt > acc.dataAt ? record : acc),
+          null,
+        );
 
-      return json(latest ? summarizeWeight(latest) : null)
+      return json(latest ? summarizeWeight(latest) : null);
     },
-  )
-}
+  );
+};
 
 const registerRefreshSync = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
@@ -143,17 +176,17 @@ const registerRefreshSync = (server: McpServer, session: FitDaysSession): void =
       title: 'Refresh sync cache',
     },
     async () => {
-      const snapshot = await session.getSnapshot(true)
+      const snapshot = await session.getSnapshot(true);
 
       return json({
         devices: snapshot.devices.length,
         height_records: snapshot.heights.length,
         users: snapshot.users.length,
         weight_records: snapshot.weights.length,
-      })
+      });
     },
-  )
-}
+  );
+};
 
 export const buildServer = (session: FitDaysSession): McpServer => {
   const server = new McpServer(
@@ -170,13 +203,13 @@ export const buildServer = (session: FitDaysSession): McpServer => {
         'It provides current and historical personal measurements, including body weight, BMI, body fat percentage, muscle percentage, body water, protein, bone mass, subcutaneous fat, visceral fat, basal metabolic rate, body age, and related body-composition measurements.',
       ]),
     },
-  )
+  );
 
-  registerListUsers(server, session)
-  registerListDevices(server, session)
-  registerGetWeightHistory(server, session)
-  registerGetLatestWeight(server, session)
-  registerRefreshSync(server, session)
+  registerListUsers(server, session);
+  registerListDevices(server, session);
+  registerGetWeightHistory(server, session);
+  registerGetLatestWeight(server, session);
+  registerRefreshSync(server, session);
 
-  return server
-}
+  return server;
+};
