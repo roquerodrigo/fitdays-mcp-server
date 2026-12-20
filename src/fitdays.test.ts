@@ -4,9 +4,8 @@ import { FitDaysApiError, REFRESH_TOKEN_INVALID_CODE } from 'fitdays-api'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import type { SessionStore } from './session-store.js'
-
 import { FitDaysSession } from './fitdays.js'
+import { SessionStore } from './session-store.js'
 import { accountInfo, accountUser, device, heightRecord, weightRecord } from './testing/fixtures.js'
 
 const session = (refreshToken: string): Session => ({
@@ -17,7 +16,23 @@ const session = (refreshToken: string): Session => ({
   refreshTokenExpiresAt: 2,
 })
 
-const fakeClient = (options: { failUntilSession?: string } = {}) => {
+interface FakeClient {
+  calls: string[]
+  client: FakeFitDaysClient
+  typedClient: FitDaysClient
+}
+
+interface FakeFitDaysClient {
+  getAccountInfo: () => Promise<unknown>
+  listAccountUsers: () => Promise<unknown>
+  listAllHeightRecords: () => Promise<unknown>
+  listAllWeightRecords: (opts: { includeBodyComposition?: boolean }) => Promise<unknown>
+  listDevices: () => Promise<unknown>
+  login: () => Promise<Session>
+  session: null | Session
+}
+
+const fakeClient = (options: { failUntilSession?: string } = {}): FakeClient => {
   const calls: string[] = []
   const guard = async <T>(name: string, value: T): Promise<T> => {
     calls.push(name)
@@ -25,28 +40,38 @@ const fakeClient = (options: { failUntilSession?: string } = {}) => {
     if (options.failUntilSession && client.session?.refreshToken !== options.failUntilSession) {
       throw new FitDaysApiError(REFRESH_TOKEN_INVALID_CODE, null, 'RefreshToken 无效或过期')
     }
+
     return value
   }
-  const client = {
+  const client: FakeFitDaysClient = {
     getAccountInfo: () => guard('getAccountInfo', accountInfo()),
     listAccountUsers: () => guard('listAccountUsers', [accountUser()]),
     listAllHeightRecords: () => guard('listAllHeightRecords', [heightRecord()]),
     listAllWeightRecords: (opts: { includeBodyComposition?: boolean }) => {
       assert.equal(opts.includeBodyComposition, true)
+
       return guard('listAllWeightRecords', [weightRecord()])
     },
     listDevices: () => guard('listDevices', [device()]),
-    login: async () => {
+    login: () => {
       calls.push('login')
-      client.session = session('logged-in')
-      return client.session
+      const loggedIn = session('logged-in')
+      client.session = loggedIn
+
+      return Promise.resolve(loggedIn)
     },
-    session: null as null | Session,
+    session: null,
   }
+
   return { calls, client, typedClient: client as unknown as FitDaysClient }
 }
 
-const fakeStore = (stored: null | Session) => ({ load: async () => stored, save: async () => {} }) as unknown as SessionStore
+const fakeStore = (stored: null | Session): SessionStore => {
+  const store = new SessionStore()
+  store.load = () => Promise.resolve(stored)
+
+  return store
+}
 
 describe('FitDaysSession', () => {
   it('reuses the stored session instead of logging in', async () => {
@@ -84,7 +109,7 @@ describe('FitDaysSession', () => {
     client.session = session('stale')
     await new FitDaysSession('a@b.com', 'pw', typedClient, fakeStore(session('rotated'))).getSnapshot()
 
-    assert.equal(client.session?.refreshToken, 'rotated')
+    assert.equal(client.session.refreshToken, 'rotated')
     assert.ok(!calls.includes('login'))
   })
 
@@ -99,9 +124,7 @@ describe('FitDaysSession', () => {
   it('propagates other errors and allows a later retry', async () => {
     const { client, typedClient } = fakeClient()
     const original = client.getAccountInfo
-    client.getAccountInfo = async () => {
-      throw new FitDaysApiError(10307, null, 'API 不存在')
-    }
+    client.getAccountInfo = () => Promise.reject(new FitDaysApiError(10307, null, 'API 不存在'))
     const fitdays = new FitDaysSession('a@b.com', 'pw', typedClient, fakeStore(session('stored')))
 
     await assert.rejects(() => fitdays.getSnapshot(), /API 不存在/)

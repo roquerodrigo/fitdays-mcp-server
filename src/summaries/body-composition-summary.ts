@@ -3,7 +3,7 @@ import type { BodyComposition } from 'fitdays-api'
 import { type BodyTypeLabel, bodyTypeLabel } from './body-type-label.js'
 import { round } from './round.js'
 
-export type BodyCompositionSummary = {
+export interface BodyCompositionSummary {
   bmi: number
   bmr_kcal: number
   body_age: number
