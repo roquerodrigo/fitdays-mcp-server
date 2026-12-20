@@ -8,12 +8,19 @@ import type { FitDaysSession, FitDaysSnapshot } from './fitdays.js'
 import { buildServer } from './server.js'
 import { accountUser, bodyComposition, snapshot, weightRecord } from './testing/fixtures.js'
 
-const connect = async (data: FitDaysSnapshot) => {
+interface Connection {
+  call: (name: string, args?: Record<string, unknown>) => Promise<unknown>
+  client: Client
+  forced: boolean[]
+}
+
+const connect = async (data: FitDaysSnapshot): Promise<Connection> => {
   const forced: boolean[] = []
   const session = {
-    getSnapshot: async (force = false) => {
+    getSnapshot: (force = false) => {
       forced.push(force)
-      return data
+
+      return Promise.resolve(data)
     },
   } as unknown as FitDaysSession
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
@@ -23,8 +30,10 @@ const connect = async (data: FitDaysSnapshot) => {
   const call = async (name: string, args: Record<string, unknown> = {}): Promise<unknown> => {
     const result = await client.callTool({ arguments: args, name })
     const [content] = result.content as { text: string }[]
+
     return JSON.parse(content.text)
   }
+
   return { call, client, forced }
 }
 
@@ -57,7 +66,7 @@ describe('buildServer', () => {
 
   it('filters, sorts and limits the weight history', async () => {
     const { call } = await connect(snapshot({ weights }))
-    const ids = async (args: Record<string, unknown>) =>
+    const ids = async (args: Record<string, unknown>): Promise<string[]> =>
       (await call('get_weight_history', args) as { record_id: string }[]).map((record) => record.record_id)
 
     assert.deepEqual(await ids({}), ['b-new', 'a-new', 'a-old'])

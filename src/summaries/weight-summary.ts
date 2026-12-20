@@ -3,7 +3,7 @@ import type { WeightRecord } from 'fitdays-api'
 import { type BodyCompositionSummary, summarizeBodyComposition } from './body-composition-summary.js'
 import { round } from './round.js'
 
-export type WeightSummary = {
+export interface WeightSummary {
   account_user_id: string
   body_composition: BodyCompositionSummary | null
   device_id: string

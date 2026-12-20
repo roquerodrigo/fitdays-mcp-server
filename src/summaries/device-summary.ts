@@ -1,6 +1,6 @@
 import type { Device } from 'fitdays-api'
 
-export type DeviceSummary = {
+export interface DeviceSummary {
   bound_at: string
   device_id: string
   firmware_ver: null | string

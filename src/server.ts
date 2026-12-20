@@ -1,3 +1,4 @@
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { WeightRecord } from 'fitdays-api'
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -9,7 +10,7 @@ import { summarizeDevice } from './summaries/device-summary.js'
 import { summarizeUser } from './summaries/user-summary.js'
 import { summarizeWeight } from './summaries/weight-summary.js'
 
-const json = (value: unknown) => ({
+const json = (value: unknown): CallToolResult => ({
   content: [{ text: JSON.stringify(value, null, 2), type: 'text' as const }],
 })
 
@@ -23,23 +24,7 @@ const weightDescriptionLines = [
   'FitDays values are estimates from a bioimpedance scale; treat them as informational rather than authoritative.',
 ] as const
 
-export const buildServer = (session: FitDaysSession): McpServer => {
-  const server = new McpServer(
-    {
-      name: 'fitdays-mcp-server',
-      version: '1.0.0',
-    },
-    {
-      instructions: joinDescriptionLines([
-        'This MCP provides access to FitDays (沃莱 in Chinese) smart-scale data.',
-        '',
-        'Use this MCP when the user asks about body weight, body fat, fat mass, body composition, smart-scale measurements, or health data related to weight and body composition.',
-        '',
-        'It provides current and historical personal measurements, including body weight, BMI, body fat percentage, muscle percentage, body water, protein, bone mass, subcutaneous fat, visceral fat, basal metabolic rate, body age, and related body-composition measurements.',
-      ]),
-    },
-  )
-
+const registerListUsers = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
     'list_users',
     {
@@ -54,10 +39,13 @@ export const buildServer = (session: FitDaysSession): McpServer => {
     },
     async () => {
       const snapshot = await session.getSnapshot()
+
       return json(snapshot.users.map((user) => summarizeUser(user, snapshot.account.activeAccountUserId, snapshot.heights)))
     },
   )
+}
 
+const registerListDevices = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
     'list_devices',
     {
@@ -70,10 +58,13 @@ export const buildServer = (session: FitDaysSession): McpServer => {
     },
     async () => {
       const snapshot = await session.getSnapshot()
+
       return json(snapshot.devices.map(summarizeDevice))
     },
   )
+}
 
+const registerGetWeightHistory = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
     'get_weight_history',
     {
@@ -104,10 +95,13 @@ export const buildServer = (session: FitDaysSession): McpServer => {
         .toSorted((a, b) => b.dataAt - a.dataAt)
         .slice(0, limit ?? 100)
         .map(summarizeWeight)
+
       return json(records)
     },
   )
+}
 
+const registerGetLatestWeight = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
     'get_latest_weight',
     {
@@ -128,10 +122,13 @@ export const buildServer = (session: FitDaysSession): McpServer => {
       const latest = snapshot.weights
         .filter((record) => account_user_id === undefined || record.accountUserId === account_user_id)
         .reduce<null | WeightRecord>((acc, record) => acc === null || record.dataAt > acc.dataAt ? record : acc, null)
+
       return json(latest ? summarizeWeight(latest) : null)
     },
   )
+}
 
+const registerRefreshSync = (server: McpServer, session: FitDaysSession): void => {
   server.registerTool(
     'refresh_sync',
     {
@@ -147,6 +144,7 @@ export const buildServer = (session: FitDaysSession): McpServer => {
     },
     async () => {
       const snapshot = await session.getSnapshot(true)
+
       return json({
         devices: snapshot.devices.length,
         height_records: snapshot.heights.length,
@@ -155,6 +153,30 @@ export const buildServer = (session: FitDaysSession): McpServer => {
       })
     },
   )
+}
+
+export const buildServer = (session: FitDaysSession): McpServer => {
+  const server = new McpServer(
+    {
+      name: 'fitdays-mcp-server',
+      version: '1.0.0',
+    },
+    {
+      instructions: joinDescriptionLines([
+        'This MCP provides access to FitDays (沃莱 in Chinese) smart-scale data.',
+        '',
+        'Use this MCP when the user asks about body weight, body fat, fat mass, body composition, smart-scale measurements, or health data related to weight and body composition.',
+        '',
+        'It provides current and historical personal measurements, including body weight, BMI, body fat percentage, muscle percentage, body water, protein, bone mass, subcutaneous fat, visceral fat, basal metabolic rate, body age, and related body-composition measurements.',
+      ]),
+    },
+  )
+
+  registerListUsers(server, session)
+  registerListDevices(server, session)
+  registerGetWeightHistory(server, session)
+  registerGetLatestWeight(server, session)
+  registerRefreshSync(server, session)
 
   return server
 }

@@ -11,21 +11,23 @@ import { dirname } from 'node:path'
 export class SessionStore {
   constructor(private readonly filePath?: string) {}
 
-  public load = async (): Promise<null | Session> => {
-    if (!this.filePath) return null
+  load = async (): Promise<null | Session> => {
+    if (!this.filePath) {return null}
     try {
       const parsed: unknown = JSON.parse(await readFile(this.filePath, 'utf8'))
+
       return isSession(parsed) ? parsed : null
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
         console.error(`[warn] Failed to read the stored FitDays session: ${String(error)}`)
       }
+
       return null
     }
   }
 
-  public save = async (session: Session): Promise<void> => {
-    if (!this.filePath) return
+  save = async (session: Session): Promise<void> => {
+    if (!this.filePath) {return}
     try {
       await mkdir(dirname(this.filePath), { recursive: true })
       await writeFile(this.filePath, JSON.stringify(session), { mode: 0o600 })
@@ -36,8 +38,9 @@ export class SessionStore {
 }
 
 const isSession = (value: unknown): value is Session => {
-  if (typeof value !== 'object' || value === null) return false
+  if (typeof value !== 'object' || value === null) {return false}
   const candidate = value as Record<string, unknown>
+
   return typeof candidate.accessToken === 'string' &&
     typeof candidate.refreshToken === 'string' &&
     typeof candidate.accountId === 'string'

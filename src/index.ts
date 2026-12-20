@@ -18,7 +18,8 @@ const main = async (): Promise<void> => {
     process.exit(1)
   }
 
-  const store = new SessionStore(process.env.FITDAYS_SESSION_FILE || undefined)
+  const sessionFile = process.env.FITDAYS_SESSION_FILE
+  const store = new SessionStore(sessionFile === '' ? undefined : sessionFile)
   const client = new FitDaysClient({
     onSessionChange: (session) => {
       void store.save(session)
@@ -30,7 +31,7 @@ const main = async (): Promise<void> => {
   await server.connect(transport)
 }
 
-main().catch((err) => {
+main().catch((err: unknown) => {
   console.error(err)
   process.exit(1)
 })
