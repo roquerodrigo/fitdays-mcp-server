@@ -60,12 +60,15 @@ docker run --rm -e FITDAYS_EMAIL=… -e FITDAYS_PASSWORD=… -p 8000:8000 fitday
 ## Lint
 
 ```sh
-npm run lint     # eslint --fix (flat config in eslint.config.mjs)
+npm run lint     # tsc --noEmit, oxlint and prettier --check; fixes nothing
+npm run format   # Prettier and the oxlint fixes
 ```
 
-ESLint = typescript-eslint recommended + `@stylistic` (customized) +
-`eslint-plugin-perfectionist` (enforces import/member ordering — let
-`--fix` handle it, don't hand-sort).
+`oxlint.config.ts` extends the `base` preset of `@roquerodrigo/lint-config`:
+the type-aware typescript-eslint strict and stylistic rules (checked on
+TypeScript 7.1 through `tsrs`), perfectionist (import and member ordering —
+let `npm run format` handle it, don't hand-sort) and the shared conventions.
+Prettier formats with the shared configuration.
 
 ## Testing
 
@@ -83,9 +86,8 @@ session tests use a fake client, and `server.test.ts` drives the real
 the shared `node-lint`/`node-build`/`node-test` reusables from `roquerodrigo/workflows`.
 Two things worth knowing:
 
-- The lint job runs `eslint` directly, **not** `npm run lint` — that script
-  carries `--fix`, so in CI it would rewrite files and pass on anything
-  auto-fixable.
+- The lint job runs `npm run lint` (`script: lint`), which only checks, so
+  anything auto-fixable still fails it.
 - Both jobs install with `npm ci`, which aborts when `package-lock.json` and
   `package.json` disagree.
 
@@ -108,7 +110,7 @@ multi-arch Docker image to ghcr, tagged `<version>`, `<major>.<minor>`,
 
 - **MCP server's own `version` is hardcoded** in `src/server.ts`
   (`new McpServer({ name: 'fitdays-mcp-server', version: '1.0.0' })`) and is
-  *not* kept in sync with `package.json`'s `version` — that one is
+  _not_ kept in sync with `package.json`'s `version` — that one is
   managed by Release Autopilot and moves with each release while the hardcoded one
   stays `1.0.0`. Don't assume they match.
 - **FitDays allows one session per account.** Every login signs the

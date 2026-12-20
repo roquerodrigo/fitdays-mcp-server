@@ -44,10 +44,11 @@
     "build": "tsc",
     "build:publish": "rm -rf dist && tsc",
     "start": "node dist/index.js",
-    "lint": "eslint --fix",
+    "lint": "tsc --noEmit && oxlint && prettier --check .",
     "test": "tsc && node --test --experimental-test-coverage --test-coverage-exclude='dist/**/*.test.js' --test-coverage-exclude='dist/testing/**' --test-coverage-exclude='dist/index.js' --test-coverage-lines=90 --test-coverage-functions=90 --test-coverage-branches=80 'dist/**/*.test.js'",
     "prepack": "npm run build:publish",
-    "prepublishOnly": "npm run lint && npm test"
+    "prepublishOnly": "npm run lint && npm test",
+    "format": "prettier --write . && oxlint --fix"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -55,19 +56,17 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "@stylistic/eslint-plugin": "6.1.0",
+    "@roquerodrigo/lint-config": "^1.0.0",
     "@types/node": "26.6.12",
-    "eslint": "10.16.0",
-    "eslint-plugin-perfectionist": "5.14.0",
-    "globals": "17.15.0",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "~7.1.2"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "prettier": "@roquerodrigo/lint-config/prettier"
 }

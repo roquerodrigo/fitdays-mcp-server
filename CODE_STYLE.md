@@ -2,8 +2,9 @@
 
 Style conventions for the `fitdays-mcp-server` TypeScript project — an MCP
 server exposing the unofficial FitDays / iComon smart-scale API as tools for
-LLM clients. Run `npm run lint` before committing — it executes ESLint with
-`--fix`. `npm test` follows.
+LLM clients. Run `npm run lint` before committing — it runs `tsc --noEmit`,
+oxlint and the Prettier check and fixes nothing; `npm run format` applies the
+fixes. `npm test` follows.
 
 **Always read this file before adding or restructuring code.**
 
@@ -54,8 +55,8 @@ Required:
 - ESM only (`"type": "module"`). Always include the `.js` extension on
   relative imports — Node's NodeNext resolver requires it.
 - Type-only imports use `import type`.
-- `eslint-plugin-perfectionist` enforces import ordering; let `npm run lint`
-  fix it.
+- perfectionist (through oxlint) enforces import ordering; let
+  `npm run format` fix it.
 
 ## Docstrings
 
@@ -67,9 +68,9 @@ Required:
 
 ## Comments
 
-- Default to **no comments**. Add one only when the *why* is not obvious
+- Default to **no comments**. Add one only when the _why_ is not obvious
   from the code: a hidden constraint, a workaround, an MCP-protocol quirk.
-- Never describe *what* the code does — well-named identifiers handle that.
+- Never describe _what_ the code does — well-named identifiers handle that.
 - **No section dividers** like `// --- Tools ---`. Split into files instead.
 
 ## Logging
@@ -119,17 +120,17 @@ All commits follow [Conventional Commits](https://www.conventionalcommits.org/),
 which Release Autopilot parses to bump `package.json` `version` and generate
 `CHANGELOG.md`:
 
-| Type | Meaning | Bump |
-|---|---|---|
-| `feat` | New feature (e.g. new tool) | minor |
-| `fix` | Bug fix | patch |
-| `perf` | Performance improvement | patch |
-| `deps` | Dependency bump | patch |
-| `docs` | Documentation only | none |
-| `refactor` | Refactor without behavior change | none |
-| `test` | Test-only change | none |
-| `ci` | CI / tooling change | none |
-| `chore` | Anything else (rarely) | none |
+| Type       | Meaning                          | Bump  |
+| ---------- | -------------------------------- | ----- |
+| `feat`     | New feature (e.g. new tool)      | minor |
+| `fix`      | Bug fix                          | patch |
+| `perf`     | Performance improvement          | patch |
+| `deps`     | Dependency bump                  | patch |
+| `docs`     | Documentation only               | none  |
+| `refactor` | Refactor without behavior change | none  |
+| `test`     | Test-only change                 | none  |
+| `ci`       | CI / tooling change              | none  |
+| `chore`    | Anything else (rarely)           | none  |
 
 - Subject line: imperative mood, lowercase, no trailing period.
 - Use scopes when useful: `feat(tools): add weight_history tool`.
@@ -162,8 +163,10 @@ which Release Autopilot parses to bump `package.json` `version` and generate
 
 ## Linting and verification
 
-- ESLint flat-config in `eslint.config.mjs`: typescript-eslint recommended
-  + `@stylistic` + `perfectionist`. `npm run lint` applies fixes
-  automatically.
+- `oxlint.config.ts` extends the `base` preset of `@roquerodrigo/lint-config`:
+  the type-aware typescript-eslint strict and stylistic rules (checked on
+  TypeScript 7.1 through `tsrs`), perfectionist and the shared conventions.
+  Prettier formats with the shared configuration (single quotes, 100
+  columns). `npm run format` applies both.
 - `tsc --noEmit` (via `npm test`'s `tsc` step) catches type errors.
 - After every change run `npm run lint && npm test`. Both gates mirror CI.
