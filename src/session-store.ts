@@ -20,7 +20,7 @@ export class SessionStore {
 
       return isSession(parsed) ? parsed : null;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      if (!isMissingFile(error)) {
         console.error(`[warn] Failed to read the stored FitDays session: ${String(error)}`);
       }
 
@@ -41,15 +41,15 @@ export class SessionStore {
   };
 }
 
-const isSession = (value: unknown): value is Session => {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const candidate = value as Record<string, unknown>;
+const isMissingFile = (error: unknown): boolean =>
+  error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
-  return (
-    typeof candidate.accessToken === 'string' &&
-    typeof candidate.refreshToken === 'string' &&
-    typeof candidate.accountId === 'string'
-  );
-};
+const isSession = (value: unknown): value is Session =>
+  typeof value === 'object' &&
+  value !== null &&
+  'accessToken' in value &&
+  typeof value.accessToken === 'string' &&
+  'refreshToken' in value &&
+  typeof value.refreshToken === 'string' &&
+  'accountId' in value &&
+  typeof value.accountId === 'string';
