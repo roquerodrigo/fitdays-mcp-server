@@ -11,7 +11,12 @@ import { summarizeUser } from './summaries/user-summary.js';
 import { summarizeWeight } from './summaries/weight-summary.js';
 
 const json = (value: unknown): CallToolResult => ({
-  content: [{ text: JSON.stringify(value, null, 2), type: 'text' as const }],
+  content: [
+    {
+      text: JSON.stringify(value, null, 2),
+      type: 'text' as const,
+    },
+  ],
 });
 
 const joinDescriptionLines = (lines: readonly string[]): string => lines.join('\n');

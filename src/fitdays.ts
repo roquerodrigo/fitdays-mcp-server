@@ -64,7 +64,10 @@ export class FitDaysSession {
       await this.recoverSession();
       snapshot = await this.loadSnapshot();
     }
-    this.cache = { fetchedAt: Date.now(), snapshot };
+    this.cache = {
+      fetchedAt: Date.now(),
+      snapshot,
+    };
 
     return snapshot;
   };
@@ -80,7 +83,13 @@ export class FitDaysSession {
     const heights = await this.client.listAllHeightRecords();
     const weights = await this.client.listAllWeightRecords({ includeBodyComposition: true });
 
-    return { account, devices, heights, users, weights };
+    return {
+      account,
+      devices,
+      heights,
+      users,
+      weights,
+    };
   };
 
   private readonly login = async (): Promise<void> => {

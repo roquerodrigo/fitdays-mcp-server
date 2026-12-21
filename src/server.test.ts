@@ -25,27 +25,45 @@ const connect = async (data: FitDaysSnapshot): Promise<Connection> => {
   } as unknown as FitDaysSession;
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await buildServer(session).connect(serverTransport);
-  const client = new Client({ name: 'test', version: '1.0.0' });
+  const client = new Client({
+    name: 'test',
+    version: '1.0.0',
+  });
   await client.connect(clientTransport);
   const call = async (name: string, args: Record<string, unknown> = {}): Promise<unknown> => {
-    const result = await client.callTool({ arguments: args, name });
+    const result = await client.callTool({
+      arguments: args,
+      name,
+    });
     const [content] = result.content as { text: string }[];
 
     return JSON.parse(content.text);
   };
 
-  return { call, client, forced };
+  return {
+    call,
+    client,
+    forced,
+  };
 };
 
 const weights = [
-  weightRecord({ accountUserId: 'a', dataAt: 100, recordId: 'a-old' }),
+  weightRecord({
+    accountUserId: 'a',
+    dataAt: 100,
+    recordId: 'a-old',
+  }),
   weightRecord({
     accountUserId: 'b',
     bodyCompositionInfo: bodyComposition(),
     dataAt: 300,
     recordId: 'b-new',
   }),
-  weightRecord({ accountUserId: 'a', dataAt: 200, recordId: 'a-new' }),
+  weightRecord({
+    accountUserId: 'a',
+    dataAt: 200,
+    recordId: 'a-new',
+  }),
 ];
 
 describe('buildServer', () => {
@@ -63,7 +81,15 @@ describe('buildServer', () => {
 
   it('lists users and devices', async () => {
     const { call } = await connect(
-      snapshot({ users: [accountUser(), accountUser({ accountUserId: '2000002', isAdmin: 0 })] }),
+      snapshot({
+        users: [
+          accountUser(),
+          accountUser({
+            accountUserId: '2000002',
+            isAdmin: 0,
+          }),
+        ],
+      }),
     );
     const users = (await call('list_users')) as { account_user_id: string; is_active: boolean }[];
     assert.deepEqual(
@@ -86,7 +112,13 @@ describe('buildServer', () => {
 
     assert.deepEqual(await ids({}), ['b-new', 'a-new', 'a-old']);
     assert.deepEqual(await ids({ account_user_id: 'a' }), ['a-new', 'a-old']);
-    assert.deepEqual(await ids({ since: 150, until: 250 }), ['a-new']);
+    assert.deepEqual(
+      await ids({
+        since: 150,
+        until: 250,
+      }),
+      ['a-new'],
+    );
     assert.deepEqual(await ids({ limit: 1 }), ['b-new']);
   });
 

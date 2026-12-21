@@ -69,7 +69,11 @@ const fakeClient = (options: { failUntilSession?: string } = {}): FakeClient => 
     session: null,
   };
 
-  return { calls, client, typedClient: client as unknown as FitDaysClient };
+  return {
+    calls,
+    client,
+    typedClient: client as unknown as FitDaysClient,
+  };
 };
 
 const fakeStore = (stored: null | Session): SessionStore => {

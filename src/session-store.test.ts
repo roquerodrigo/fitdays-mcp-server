@@ -16,7 +16,12 @@ const session = {
 
 describe('SessionStore', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'fitdays-session-'));
-  after(() => rm(directory, { force: true, recursive: true }));
+  after(() =>
+    rm(directory, {
+      force: true,
+      recursive: true,
+    }),
+  );
 
   it('does nothing without a file path', async () => {
     const store = new SessionStore();

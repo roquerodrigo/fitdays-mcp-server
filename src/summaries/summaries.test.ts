@@ -64,9 +64,19 @@ describe('summarizeWeight', () => {
 describe('summarizeUser', () => {
   it('uses the latest height of the profile and flags the active admin', () => {
     const heights = [
-      heightRecord({ dataAt: 1, height: 170 }),
-      heightRecord({ dataAt: 2, height: 175.33333 }),
-      heightRecord({ accountUserId: 'other', dataAt: 3, height: 120 }),
+      heightRecord({
+        dataAt: 1,
+        height: 170,
+      }),
+      heightRecord({
+        dataAt: 2,
+        height: 175.33333,
+      }),
+      heightRecord({
+        accountUserId: 'other',
+        dataAt: 3,
+        height: 120,
+      }),
     ];
     assert.deepEqual(summarizeUser(accountUser(), '2000001', heights), {
       account_user_id: '2000001',
@@ -79,7 +89,10 @@ describe('summarizeUser', () => {
 
   it('reports no height and an inactive member profile', () => {
     const summary = summarizeUser(
-      accountUser({ accountUserId: '2000002', isAdmin: 0 }),
+      accountUser({
+        accountUserId: '2000002',
+        isAdmin: 0,
+      }),
       '2000001',
       [heightRecord()],
     );
@@ -102,7 +115,12 @@ describe('summarizeDevice', () => {
   });
 
   it('falls back to the Bluetooth name and keeps a known firmware', () => {
-    const summary = summarizeDevice(device({ firmwareVersion: '1.2', productName: '' }));
+    const summary = summarizeDevice(
+      device({
+        firmwareVersion: '1.2',
+        productName: '',
+      }),
+    );
     assert.equal(summary.name, 'HC059');
     assert.equal(summary.firmware_ver, '1.2');
   });
