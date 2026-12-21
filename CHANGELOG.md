@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.2](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v2.0.1...v2.0.2) (2026-12-21)
+
+### Bug fixes
+
+- An unknown or empty FITDAYS_REGION no longer crashes the server with an obscure error: an unknown value now reports the valid regions (cn, eu, us), and an empty value uses the default, us. ([#114](https://github.com/roquerodrigo/fitdays-mcp-server/pull/114))
+
 ## [2.0.1](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v2.0.0...v2.0.1) (2026-12-07)
 
 ### Improvements
