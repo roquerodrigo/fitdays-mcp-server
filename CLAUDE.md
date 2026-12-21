@@ -19,16 +19,8 @@ that aren't obvious from skimming source.
 
 ## Structure
 
-Top-level files: `src/index.ts` (entry point / `bin` script),
-`src/fitdays.ts` (`FitDaysSession`, wrapping the `fitdays-api` client and
-caching the snapshot), `src/session-store.ts` (optional file that persists
-the FitDays session) and `src/server.ts` (builds the `McpServer`, registers
-the 5 tools). The `src/summaries/` modules turn SDK records into the
-LLM-facing response shapes (user, device, weight, body composition).
-`src/testing/fixtures.ts` holds the record builders the tests share. `dist/` is
-gitignored compiled output — what `bin`/`main`/`exports` in `package.json`
-point at. There's no `tools/`/`prompts/` subdirectory yet; split further only
-once file count grows.
+There's no `tools/`/`prompts/` subdirectory yet; split further only once file
+count grows.
 
 ## Run / build
 
@@ -88,10 +80,9 @@ Two things worth knowing:
 
 - The lint job runs `npm run lint` (`script: lint`), which only checks, so
   anything auto-fixable still fails it.
-- Both jobs install with `npm ci`, which aborts when `package-lock.json` and
-  `package.json` disagree.
-
-The `tests` job runs `npm test` through the shared `node-test` reusable.
+- The lint, build and tests jobs install with `npm ci` (as does the
+  `Dockerfile`), which aborts when `package-lock.json` and `package.json`
+  disagree.
 
 The `docker` job builds the image (single platform, no push) so a broken
 `Dockerfile` fails the PR instead of the release.
