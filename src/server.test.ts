@@ -70,7 +70,7 @@ describe('buildServer', () => {
   it('registers the five tools', async () => {
     const { client } = await connect(snapshot());
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+    assert.deepEqual(tools.map((tool) => tool.name).toSorted(), [
       'get_latest_weight',
       'get_weight_history',
       'list_devices',

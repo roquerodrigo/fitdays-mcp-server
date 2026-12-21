@@ -48,7 +48,7 @@
     "test": "tsc && node --test --experimental-test-coverage --test-coverage-exclude='dist/**/*.test.js' --test-coverage-exclude='dist/testing/**' --test-coverage-exclude='dist/index.js' --test-coverage-lines=90 --test-coverage-functions=90 --test-coverage-branches=80 'dist/**/*.test.js'",
     "prepack": "npm run build:publish",
     "prepublishOnly": "npm run lint && npm test",
-    "format": "prettier --write . && oxlint --fix"
+    "format": "oxlint --fix && prettier --write ."
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -56,7 +56,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@roquerodrigo/lint-config": "^1.0.0",
+    "@roquerodrigo/lint-config": "^1.1.0",
     "@types/node": "26.6.12",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
