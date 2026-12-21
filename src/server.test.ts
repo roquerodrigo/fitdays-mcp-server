@@ -36,6 +36,7 @@ const connect = async (data: FitDaysSnapshot): Promise<Connection> => {
       name,
     });
     const [content] = result.content as { text: string }[];
+    assert.ok(content);
 
     return JSON.parse(content.text);
   };
@@ -100,7 +101,7 @@ describe('buildServer', () => {
       ],
     );
     const devices = (await call('list_devices')) as { device_id: string }[];
-    assert.equal(devices[0].device_id, '300');
+    assert.equal(devices[0]?.device_id, '300');
   });
 
   it('filters, sorts and limits the weight history', async () => {
