@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.3](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v2.0.2...v2.0.3) (2027-01-02)
+
+### Improvements
+
+- The fitdays-api library has been updated to version 2.0.2. ([#116](https://github.com/roquerodrigo/fitdays-mcp-server/pull/116))
+
 ## [2.0.2](https://github.com/roquerodrigo/fitdays-mcp-server/compare/v2.0.1...v2.0.2) (2026-12-21)
 
 ### Bug fixes
